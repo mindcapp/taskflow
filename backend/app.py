@@ -1,0 +1,26 @@
+import os
+from pathlib import Path
+
+from flask import Flask, jsonify
+from sqlalchemy import event
+
+from .models import Task, db
+
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("TASKFLOW_DATABASE_URI", "sqlite:///taskflow.db")
+db.init_app(app)
+
+with app.app_context():
+    @event.listens_for(db.engine, "connect")
+    def enable_foreign_keys(connection, _):
+        connection.execute("PRAGMA foreign_keys = ON")
+
+    db.create_all()
+    with db.engine.begin() as connection:
+        connection.exec_driver_sql(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+
+
+@app.get("/tasks")
+def get_tasks():
+    tasks = Task.query.order_by(Task.id).all()
+    return jsonify([task.as_dict() for task in tasks])
