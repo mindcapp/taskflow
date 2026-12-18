@@ -26,3 +26,11 @@ class Task(db.Model):
 
     def as_dict(self):
         return {key: getattr(self, key) for key in ("id", "title", "status", "project_id")}
+
+
+class Comment(db.Model):
+    __tablename__ = "comments"
+    id = db.Column(db.Integer, primary_key=True)
+    text = db.Column(db.String(300), nullable=False)
+    task_id = db.Column(db.ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False)
+    task = db.relationship("Task", backref=db.backref("comments", cascade="all, delete-orphan"))
