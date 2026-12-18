@@ -6,9 +6,12 @@ from sqlalchemy import event
 
 from .models import Task, db
 
+from .tasks import tasks_bp
+
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("TASKFLOW_DATABASE_URI", "sqlite:///taskflow.db")
 db.init_app(app)
+app.register_blueprint(tasks_bp)
 
 with app.app_context():
     @event.listens_for(db.engine, "connect")
@@ -24,3 +27,8 @@ with app.app_context():
 def get_tasks():
     tasks = Task.query.order_by(Task.id).all()
     return jsonify([task.as_dict() for task in tasks])
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return {"error": "not found"}, 404
