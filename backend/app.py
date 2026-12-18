@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 
@@ -37,3 +38,18 @@ def get_tasks():
 @app.errorhandler(404)
 def not_found(error):
     return {"error": "not found"}, 404
+
+
+Path(app.instance_path).mkdir(parents=True, exist_ok=True)
+handler = logging.FileHandler(Path(app.instance_path) / "app.log", encoding="utf-8")
+handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+app.logger.addHandler(handler)
+app.logger.setLevel(logging.INFO)
+app.logger.info("TaskFlow started")
+
+
+@app.errorhandler(500)
+def server_error(error):
+    db.session.rollback()
+    app.logger.error("Request failed")
+    return {"error": "internal server error"}, 500
