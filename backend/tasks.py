@@ -3,7 +3,7 @@ from flask import Blueprint, jsonify, request
 from .models import Project, Task, db
 
 tasks_bp = Blueprint("tasks", __name__)
-# Task status validation
+# Validate allowed task states before saving.
 STATUSES = ("open", "in_progress", "done")
 
 
